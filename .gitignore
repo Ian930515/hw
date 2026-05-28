@@ -1,0 +1,11 @@
+__pycache__/
+.DS_Store
+*.pyc
+.python-packages/
+data/
+uploads/
+outputs/
+ppt_preview/
+rendered_week2_report/
+ppt-dashboard-current.png
+week2-*.png
