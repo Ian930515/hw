@@ -1,0 +1,43 @@
+services:
+  app:
+    build: .
+    command: python app.py
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8000
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    volumes:
+      - ./data:/app/data
+      - ./uploads:/app/uploads
+      - ./outputs:/app/outputs
+
+  worker-1:
+    build: .
+    command: python worker.py worker-1
+    volumes:
+      - ./data:/app/data
+      - ./uploads:/app/uploads
+      - ./outputs:/app/outputs
+    depends_on:
+      - app
+
+  worker-2:
+    build: .
+    command: python worker.py worker-2
+    volumes:
+      - ./data:/app/data
+      - ./uploads:/app/uploads
+      - ./outputs:/app/outputs
+    depends_on:
+      - app
+
+  worker-3:
+    build: .
+    command: python worker.py worker-3
+    volumes:
+      - ./data:/app/data
+      - ./uploads:/app/uploads
+      - ./outputs:/app/outputs
+    depends_on:
+      - app

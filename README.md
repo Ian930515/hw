@@ -4,6 +4,28 @@
 
 ## 執行方式
 
+### Docker Compose 一鍵啟動
+
+```bash
+docker compose up --build
+```
+
+開啟瀏覽器：
+
+```text
+http://127.0.0.1:8000
+```
+
+停止服務：
+
+```bash
+docker compose down
+```
+
+Compose 會同時啟動 1 個 Web app 與 3 個 worker container，並共用 `data/`、`uploads/`、`outputs/` 讓任務資料、上傳檔與輸出檔可以被所有服務讀寫。
+
+### 本機 Python 啟動
+
 ```bash
 python3 app.py
 ```
