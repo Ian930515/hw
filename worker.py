@@ -176,6 +176,28 @@ def extract_pdf_text(path: Path) -> str:
     return "\n\n".join(chunks).strip() or "PDF 未抽取到可讀文字。"
 
 
+def split_pdf_pages(input_path: Path, output_path: Path) -> int:
+    try:
+        import fitz
+    except ModuleNotFoundError as exc:
+        raise RuntimeError("PDF 拆分需要 PyMuPDF") from exc
+
+    with fitz.open(input_path) as source:
+        page_count = len(source)
+        if page_count == 0:
+            raise ValueError("PDF 沒有可拆分的頁面")
+        with zipfile.ZipFile(output_path, "w", zipfile.ZIP_DEFLATED) as zf:
+            for page_index in range(page_count):
+                part = fitz.open()
+                try:
+                    part.insert_pdf(source, from_page=page_index, to_page=page_index)
+                    pdf_bytes = part.tobytes()
+                finally:
+                    part.close()
+                zf.writestr(f"page-{page_index + 1:03d}.pdf", pdf_bytes)
+    return page_count
+
+
 def process_task(task: sqlite3.Row) -> tuple[Path | None, str]:
     paths = input_paths(task)
     input_path = paths[0] if paths else Path(task["input_path"])
@@ -215,16 +237,19 @@ def process_task(task: sqlite3.Row) -> tuple[Path | None, str]:
         return out, summary
 
     if task_type == "split":
-        if suffix != ".txt":
-            raise ValueError("目前 split 先支援 TXT，PDF 拆分可後續加入")
-        text = input_path.read_text(encoding="utf-8", errors="replace")
-        lines = text.splitlines()
-        mid = max(1, len(lines) // 2)
         out = output_file(task, "-split.zip")
-        with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zf:
-            zf.writestr("part-1.txt", "\n".join(lines[:mid]) + "\n")
-            zf.writestr("part-2.txt", "\n".join(lines[mid:]) + "\n")
-        return out, "TXT 已拆成 2 份並打包成 ZIP"
+        if suffix == ".txt":
+            text = input_path.read_text(encoding="utf-8", errors="replace")
+            lines = text.splitlines()
+            mid = max(1, len(lines) // 2)
+            with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zf:
+                zf.writestr("part-1.txt", "\n".join(lines[:mid]) + "\n")
+                zf.writestr("part-2.txt", "\n".join(lines[mid:]) + "\n")
+            return out, "TXT 已拆成 2 份並打包成 ZIP"
+        if suffix == ".pdf":
+            pages = split_pdf_pages(input_path, out)
+            return out, f"PDF 已拆成 {pages} 頁並打包成 ZIP"
+        raise ValueError("split 支援 TXT 或 PDF")
 
     if task_type == "merge":
         missing = [str(path) for path in paths if not path.exists()]

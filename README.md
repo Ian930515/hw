@@ -39,7 +39,7 @@ python3 worker.py worker-3
 
 - `count_pages`：PDF 頁數估算；TXT 行數、詞數、字元數統計
 - `extract_text`：TXT 文字抽取；PDF 可在安裝 pypdf 後抽取文字，未安裝時會先產生基本摘要
-- `split`：TXT 拆成兩份並打包 ZIP
+- `split`：TXT 拆成兩份；PDF 逐頁拆成小 PDF，並打包 ZIP
 - `compress`：將上傳檔案壓縮成 ZIP
 - `merge`：一次選取多個 PDF 會合併成一份 PDF；一次選取多個 TXT 會合併成一份 TXT；混合格式會打包成 ZIP
 
